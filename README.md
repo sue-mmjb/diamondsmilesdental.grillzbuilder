@@ -3,12 +3,14 @@
 A small website where a customer designs a removable grill and asks for a fitting.
 It has exactly four screens:
 
-1. **Teeth** – the clinic's own **model photo** (natural teeth, pink gum, grey base). The
-   customer taps any teeth on the photo, in any combination; picked teeth turn polished
-   Diamond Smiles gold. Quick picks (Top 6, Top 8, Bottom 6, Bottom 8, Clear) help, and a
-   "3D view" link switches to a 3D model they can turn (same natural colours).
-   No tooth numbers are shown. A running count and "estimate from" price sit at the bottom.
-2. **Metal and design** – the photo shows the picked teeth in the chosen metal.
+1. **Teeth** – a **3D model** in white plaster (like the clinic's product photos) that turns
+   slowly on its own like a display piece; customers can also drag to turn it. They tap any
+   teeth, in any combination; picked teeth turn polished Diamond Smiles gold. Quick picks
+   (Top 6, Top 8, Bottom 6, Bottom 8, Clear) help, and a "Photo view" link switches to the
+   clinic's model photo instead. No tooth numbers are shown. A running count and
+   "estimate from" price sit at the bottom.
+2. **Metal and design** – the turning model shows the picked teeth in the chosen metal.
+   Filtering the gallery to **Hybrid** shows the clinic's photo of a real hybrid piece.
    Pick a metal and a design from a gallery (each design shows its artist). The estimate is
    split into teeth + metal + design and updates on every tap.
 3. **Review and book** – one card listing what was chosen with prices and Edit links, the
