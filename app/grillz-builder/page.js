@@ -1,13 +1,14 @@
 'use client';
 
-// Screen 1 of 4: pick teeth on the 3D model (or the tooth buttons below it).
+// Screen 1 of 4: pick teeth on the model photo (or the optional 3D view).
+// Phone: stacked. Computer: picture on the left, choices on the right.
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useBuilder } from '@/components/BuilderContext';
 import StepHeader from '@/components/StepHeader';
+import PhotoMap from '@/components/PhotoMap';
 import Smile3D from '@/components/Smile3D';
-import ToothMap from '@/components/ToothMap';
 import { LOWER_TEETH, PRESETS, UPPER_TEETH } from '@/lib/teeth';
 import { findMetal, formatMoney, isPlainCapTooth } from '@/lib/pricing';
 
@@ -17,22 +18,28 @@ export default function ToothMapScreen() {
   const count = choices.teeth.length;
   const metal = findMetal(choices.metalId);
   const hasCap = choices.teeth.some(isPlainCapTooth);
-  const [flat, setFlat] = useState(false); // flat drawing: easier with a keyboard or on older phones
+  const [view, setView] = useState('photo'); // 'photo' | '3d'
 
   return (
-    <>
+    <div className="split">
       <StepHeader
         step={1}
         title={<>Pick <em>your teeth.</em></>}
-        intro={flat ? 'Tap the teeth you want covered.' : 'Tap the teeth you want covered. Drag to turn the model.'}
+        intro={view === '3d' ? 'Tap the teeth you want covered. Drag to turn the model.' : 'Tap the teeth you want covered.'}
       />
 
-      <section className="card card--map">
-        {flat ? (
-          <ToothMap selected={choices.teeth} onToggle={toggleTooth} metal={metal} />
-        ) : (
+      <section className="split__stage" aria-label="Your smile">
+        {view === '3d' ? (
           <Smile3D selected={choices.teeth} onToggle={toggleTooth} metal={metal} />
+        ) : (
+          <PhotoMap selected={choices.teeth} onToggle={toggleTooth} metal={metal} />
         )}
+        <button type="button" className="viewswitch" onClick={() => setView((v) => (v === '3d' ? 'photo' : '3d'))}>
+          {view === '3d' ? 'Photo view' : '3D view'}
+        </button>
+      </section>
+
+      <div className="split__controls">
         <div className="presets" role="group" aria-label="Quick picks">
           {PRESETS.map((p) => (
             <button
@@ -48,11 +55,8 @@ export default function ToothMapScreen() {
             Clear
           </button>
         </div>
-        {hasCap && <p className="hint">Back teeth get a plain metal cap.</p>}
-        <button type="button" className="viewswitch" onClick={() => setFlat((f) => !f)}>
-          {flat ? '3D view' : 'Flat view'}
-        </button>
-      </section>
+        {hasCap && <p className="hint hint--center">Back teeth get a plain metal cap.</p>}
+      </div>
 
       <div className="pricebar">
         <div className="pricebar__summary">
@@ -73,6 +77,6 @@ export default function ToothMapScreen() {
           Next: metal &amp; design
         </button>
       </div>
-    </>
+    </div>
   );
 }

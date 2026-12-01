@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useBuilder } from '@/components/BuilderContext';
 import StepHeader from '@/components/StepHeader';
-import Smile3D from '@/components/Smile3D';
+import PhotoMap from '@/components/PhotoMap';
 import PhotoSteps from '@/components/PhotoSteps';
 import { findArtist, findDesign, findMetal, formatMoney } from '@/lib/pricing';
 import { validateContact } from '@/lib/validate';
@@ -116,11 +116,11 @@ export default function ConfirmScreen() {
     ) : null;
 
   return (
-    <>
+    <div className="split">
       <StepHeader step={3} title={<>Review <em>and book a fitting.</em></>} />
 
-      <section className="card summary" aria-label="Your design and estimate">
-        <Smile3D selected={choices.teeth} metal={metal} interactive={false} compact label="Your selected teeth in the chosen metal" />
+      <section className="split__stage card summary" aria-label="Your design and estimate">
+        <PhotoMap selected={choices.teeth} metal={metal} compact label="Your selected teeth in the chosen metal" />
         <dl className="review">
           {est.lines.map((l) => {
             const label =
@@ -159,7 +159,7 @@ export default function ConfirmScreen() {
         </p>
       </section>
 
-      <form className="card form" onSubmit={onSubmit} noValidate aria-labelledby="book-heading">
+      <form className="split__controls card form" onSubmit={onSubmit} noValidate aria-labelledby="book-heading">
         <h2 id="book-heading">
           Request <em>your fitting</em>
         </h2>
@@ -255,6 +255,6 @@ export default function ConfirmScreen() {
         </button>
         <p className="hint hint--center">No payment is taken online.</p>
       </form>
-    </>
+    </div>
   );
 }

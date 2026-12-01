@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useBuilder } from '@/components/BuilderContext';
 import StepHeader from '@/components/StepHeader';
-import Smile3D from '@/components/Smile3D';
+import PhotoMap from '@/components/PhotoMap';
 import DesignArt from '@/components/DesignArt';
 import EstimateStrip from '@/components/EstimateStrip';
 import catalog from '@/data/catalog';
@@ -38,13 +38,14 @@ export default function DesignScreen() {
   const missing = [!choices.metalId && 'a metal', !choices.designId && 'a design'].filter(Boolean);
 
   return (
-    <>
+    <div className="split">
       <StepHeader step={2} title={<>Choose metal <em>and design.</em></>} />
 
-      <section className="preview">
-        <Smile3D selected={choices.teeth} metal={metal} interactive={false} compact label="Your selected teeth in the chosen metal" />
+      <section className="split__stage" aria-label="Your smile">
+        <PhotoMap selected={choices.teeth} metal={metal} compact label="Your selected teeth in the chosen metal" />
       </section>
 
+      <div className="split__controls">
       <section className="section" aria-labelledby="metal-heading">
         <h2 id="metal-heading">Metal</h2>
         <div className="metal-grid" role="radiogroup" aria-labelledby="metal-heading">
@@ -144,6 +145,8 @@ export default function DesignScreen() {
         )}
       </section>
 
+      </div>
+
       <div className="pricebar">
         <EstimateStrip est={est} />
         <button
@@ -155,6 +158,6 @@ export default function DesignScreen() {
           {missing.length ? `Choose ${missing.join(' and ')}` : 'Next: review'}
         </button>
       </div>
-    </>
+    </div>
   );
 }
