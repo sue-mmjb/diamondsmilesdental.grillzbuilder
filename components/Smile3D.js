@@ -3,19 +3,56 @@
 // 3D smile model. Loads the 3D code only in the browser. If the device cannot
 // show 3D (no WebGL), it falls back to the flat drawing in ToothMap.
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import ToothMap from '@/components/ToothMap';
+import { findDiamondOption } from '@/lib/pricing';
 
-export default function Smile3D({ selected = [], onToggle, metal = null, interactive = true, compact = false, label, view = 'both' }) {
+const NO_STONES = {};
+
+// diamonds: { toothNumber: diamond option id } · focus: teeth for the close-up view
+export default function Smile3D({
+  selected = [],
+  diamonds = NO_STONES,
+  onToggle,
+  metal = null,
+  interactive = true,
+  compact = false,
+  label,
+  view = 'both',
+  focus = null,
+}) {
   const boxRef = useRef(null);
   const apiRef = useRef(null);
-  const latest = useRef({ selected, metal, onToggle, view });
   const [mode, setMode] = useState('loading'); // loading | 3d | 2d
 
+  // The 3D code only needs the stone layout ('single', 'line', 'halo', 'pave').
+  const patterns = useMemo(() => {
+    const out = {};
+    Object.entries(diamonds || {}).forEach(([n, id]) => {
+      const pattern = findDiamondOption(id)?.pattern;
+      if (pattern && pattern !== 'none') out[n] = pattern;
+    });
+    return out;
+  }, [diamonds]);
+  const focusKey = focus ? focus.join(',') : '';
+
+  const latest = useRef({ selected, metal, onToggle, view, patterns, focusKey });
   useEffect(() => {
-    latest.current = { selected, metal, onToggle, view };
+    latest.current = { selected, metal, onToggle, view, patterns, focusKey };
+  });
+
+  useEffect(() => {
     if (apiRef.current) apiRef.current.setSelection(selected, metal?.swatch);
-  }, [selected, metal, onToggle, view]);
+  }, [selected, metal]);
+
+  useEffect(() => {
+    if (apiRef.current) apiRef.current.setDiamonds(patterns);
+  }, [patterns]);
+
+  // Focus before view, so switching to the close-up goes straight to the right teeth.
+  useEffect(() => {
+    if (apiRef.current) apiRef.current.setFocus(focusKey ? focusKey.split(',').map(Number) : null);
+  }, [focusKey]);
 
   // Camera view: 'both' | 'top' | 'bottom' | 'focus' (close-up of picked teeth)
   useEffect(() => {
@@ -38,8 +75,11 @@ export default function Smile3D({ selected = [], onToggle, metal = null, interac
           onTap: (n) => latest.current.onToggle && latest.current.onToggle(n),
         });
         apiRef.current = api;
-        api.setSelection(latest.current.selected, latest.current.metal?.swatch);
-        if (latest.current.view !== 'both') api.setView(latest.current.view);
+        const now = latest.current;
+        api.setSelection(now.selected, now.metal?.swatch);
+        api.setDiamonds(now.patterns);
+        if (now.focusKey) api.setFocus(now.focusKey.split(',').map(Number));
+        if (now.view !== 'both') api.setView(now.view);
         setMode('3d');
       } catch (err) {
         console.error('3D model could not start, showing the flat drawing instead.', err);

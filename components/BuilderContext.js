@@ -6,7 +6,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { cleanTeeth } from '@/lib/teeth';
-import { estimate, findDesign, findMetal } from '@/lib/pricing';
+import { canSetStones, cleanDiamonds, estimate, findDesign, findDiamondOption, findMetal } from '@/lib/pricing';
 
 const STORAGE_KEY = 'ds-grillz-builder-v1';
 
@@ -22,6 +22,7 @@ const EMPTY_CHOICES = {
   teeth: [],
   metalId: null,
   designId: null,
+  diamonds: {}, // { toothNumber: diamond option id }, only teeth with stones
   contact: EMPTY_CONTACT,
   consents: { estimateUnderstood: false, contactAllowed: false },
 };
@@ -30,8 +31,10 @@ const BuilderContext = createContext(null);
 
 function sanitize(saved) {
   const s = saved && typeof saved === 'object' ? saved : {};
+  const teeth = cleanTeeth(s.teeth);
   return {
-    teeth: cleanTeeth(s.teeth),
+    teeth,
+    diamonds: cleanDiamonds(s.diamonds, teeth),
     metalId: findMetal(s.metalId) ? s.metalId : null,
     designId: findDesign(s.designId) ? s.designId : null,
     contact: { ...EMPTY_CONTACT, ...(s.contact || {}) },
@@ -78,7 +81,7 @@ export function BuilderProvider({ children }) {
     Object.values(photosRef.current).forEach((p) => p?.url && URL.revokeObjectURL(p.url));
   }, []);
 
-  // Undo: remember the design (teeth, metal, design) before each change.
+  // Undo: remember the design (teeth, metal, stones, design) before each change.
   const choicesRef = useRef(choices);
   useEffect(() => {
     choicesRef.current = choices;
@@ -87,7 +90,7 @@ export function BuilderProvider({ children }) {
   const [historySize, setHistorySize] = useState(0);
   const remember = useCallback(() => {
     const c = choicesRef.current;
-    historyRef.current = [...historyRef.current.slice(-49), { teeth: c.teeth, metalId: c.metalId, designId: c.designId }];
+    historyRef.current = [...historyRef.current.slice(-49), { teeth: c.teeth, diamonds: c.diamonds, metalId: c.metalId, designId: c.designId }];
     setHistorySize(historyRef.current.length);
   }, []);
   const forget = useCallback(() => {
@@ -104,8 +107,8 @@ export function BuilderProvider({ children }) {
     remember();
     setChoices((c) => {
       const has = c.teeth.includes(number);
-      const teeth = has ? c.teeth.filter((n) => n !== number) : [...c.teeth, number];
-      return { ...c, teeth: cleanTeeth(teeth) };
+      const teeth = cleanTeeth(has ? c.teeth.filter((n) => n !== number) : [...c.teeth, number]);
+      return { ...c, teeth, diamonds: cleanDiamonds(c.diamonds, teeth) };
     });
   }, [remember]);
 
@@ -114,18 +117,19 @@ export function BuilderProvider({ children }) {
     setChoices((c) => {
       const archNumbers = new Set(archTeeth.map((t) => t.number));
       const others = c.teeth.filter((n) => !archNumbers.has(n));
-      return { ...c, teeth: cleanTeeth([...others, ...preset.numbers]) };
+      const teeth = cleanTeeth([...others, ...preset.numbers]);
+      return { ...c, teeth, diamonds: cleanDiamonds(c.diamonds, teeth) };
     });
   }, [remember]);
 
   const clearTeeth = useCallback(() => {
     remember();
-    setChoices((c) => ({ ...c, teeth: [] }));
+    setChoices((c) => ({ ...c, teeth: [], diamonds: {} }));
   }, [remember]);
-  // Clear the whole design (teeth, metal and design); Undo brings it back.
+  // Clear the whole design (teeth, stones, metal and design); Undo brings it back.
   const clearAll = useCallback(() => {
     remember();
-    setChoices((c) => ({ ...c, teeth: [], metalId: null, designId: null }));
+    setChoices((c) => ({ ...c, teeth: [], diamonds: {}, metalId: null, designId: null }));
   }, [remember]);
   const setMetal = useCallback(
     (metalId) => {
@@ -140,6 +144,27 @@ export function BuilderProvider({ children }) {
       if (choicesRef.current.designId === designId) return;
       remember();
       setChoices((c) => ({ ...c, designId }));
+    },
+    [remember],
+  );
+  // Set the stones on some picked teeth (all of them, or one). "none" removes them.
+  const setToothDiamonds = useCallback(
+    (numbers, optionId) => {
+      const option = findDiamondOption(optionId);
+      if (!option) return;
+      const c0 = choicesRef.current;
+      const targets = numbers.filter((n) => c0.teeth.includes(n) && canSetStones(n));
+      const want = option.pattern === 'none' ? undefined : option.id;
+      if (!targets.length || targets.every((n) => c0.diamonds[n] === want)) return;
+      remember();
+      setChoices((c) => {
+        const diamonds = { ...c.diamonds };
+        targets.forEach((n) => {
+          if (want) diamonds[n] = want;
+          else delete diamonds[n];
+        });
+        return { ...c, diamonds: cleanDiamonds(diamonds, c.teeth) };
+      });
     },
     [remember],
   );
@@ -179,8 +204,14 @@ export function BuilderProvider({ children }) {
   }, [forget]);
 
   const est = useMemo(
-    () => estimate({ teeth: choices.teeth, metalId: choices.metalId, designId: choices.designId }),
-    [choices.teeth, choices.metalId, choices.designId],
+    () =>
+      estimate({
+        teeth: choices.teeth,
+        metalId: choices.metalId,
+        designId: choices.designId,
+        diamonds: choices.diamonds,
+      }),
+    [choices.teeth, choices.metalId, choices.designId, choices.diamonds],
   );
 
   const value = {
@@ -197,6 +228,7 @@ export function BuilderProvider({ children }) {
     canUndo: historySize > 0,
     setMetal,
     setDesign,
+    setToothDiamonds,
     updateContact,
     setConsent,
     setPhoto,

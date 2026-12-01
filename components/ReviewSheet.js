@@ -48,7 +48,8 @@ export default function ReviewSheet({ onClose, onBook }) {
         </div>
         {metal && design && (
           <p className="sheet__summary">
-            <span className="dot" style={{ background: metal.swatch }} aria-hidden="true" /> {metal.name} · {design.name}
+            <span className="dot" style={{ background: metal.swatch }} aria-hidden="true" /> {metal.name}
+            {est.stoneCount ? ` · stones on ${est.stoneCount} ${est.stoneCount === 1 ? 'tooth' : 'teeth'}` : ''} · {design.name}
             {artist ? ` by ${artist.name}` : ''}
           </p>
         )}

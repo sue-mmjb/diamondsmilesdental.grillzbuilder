@@ -7,14 +7,18 @@ A small website where a customer designs a removable grill and asks for a fittin
    where they leave it. Below it:
    - **Undo** and **Clear**, and **Both / Top / Bottom** buttons that move the camera to
      show that row up close.
-   - Three tabs that change in place: **Teeth** (tap teeth on the model, or quick picks
+   - Four tabs that change in place: **Teeth** (tap teeth on the model, or quick picks
      Top 6 / Top 8 / Bottom 6 / Bottom 8), **Metal** (picked teeth change metal instantly),
+     **Diamonds** (optional stones: none, single stone, diamond line, halo edge or full pavé,
+     for all picked teeth at once or one tooth at a time: tap a tooth on the model or in the
+     small tooth row; the stones appear on the 3D teeth and the camera zooms in),
      **Design** (gallery with style filter, artist filter and artist credit on every design;
      the camera zooms in on the picked teeth, with a "Full view" button). Filtering to
      **Hybrid** shows the clinic's photo of a real hybrid piece.
    - A one-line guide ("6 teeth on top · 18k yellow gold. Next: choose a design.") and an
-     always-visible price bar: teeth + metal + design, the estimated total and tooth count.
-     The button walks the customer on (Next: metal, Next: design) and then opens **Review**:
+     always-visible price bar: teeth + metal + stones + design, the estimated total and tooth
+     count. The button walks the customer on (Next: metal, Next: diamonds, Next: design) and
+     then opens **Review**:
      a pop-up with the itemised estimate, clearly marked as an estimate.
    - A "Photo" link switches to the clinic's model photo instead of the 3D model.
 2. **Book your fitting** – summary with prices and Edit links (back to the right tab),
@@ -78,6 +82,7 @@ Open it in any text editor (Notepad works), change values, save, and refresh the
 |---|---|---|
 | Price per tooth for each product line (Gen 1, Gen 2, Gen 3, plain caps) | `productLines` → `pricePerTooth` | Whole dollars, no `$` or commas |
 | Metals and their extra cost per tooth | `metals` → `pricePerTooth`, `swatch` (colour) | `0` shows as "Included" |
+| Diamond settings and their extra cost per tooth | `diamondOptions` → `name`, `pricePerTooth` | Keep each `pattern` as it is (it sets how the 3D model lays out the stones) |
 | Artists | `artists` | Each needs a unique `id` |
 | Designs | `designs` | `productLineId`, `artistId`, `premium` (one-off design charge), `image` |
 | Which teeth get a plain metal cap | `plainCapToothKinds` | Currently the back tooth at each end of each row |
@@ -90,8 +95,9 @@ Open it in any text editor (Notepad works), change values, save, and refresh the
 teeth           = front teeth × the design's product-line price per tooth
                 + back teeth  × the plain-cap price per tooth
 metal           = all selected teeth × the metal's price per tooth
+diamonds        = for each stone setting: teeth with it × its price per tooth
 design premium  = the design's one-off premium
-estimate        = teeth + metal + design premium
+estimate        = teeth + metal + diamonds + design premium
 ```
 
 **Adding real design pictures:** put the image (JPG/PNG/WEBP, square works best) in the
@@ -106,7 +112,8 @@ style and artist filters.
 
 ## What is placeholder right now
 
-- **All prices** (per-tooth prices, metal surcharges, design premiums).
+- **All prices** (per-tooth prices, metal surcharges, diamond settings, design premiums).
+- **The diamond settings** (single stone, diamond line, halo edge, full pavé) and their prices.
 - **The metal list** (the final list is not confirmed yet).
 - **Artists** ("Sample Artist A"–"E") and **designs** ("Sample design A1"…); the only
   non-sample design is "Plain polished" by the studio.
@@ -136,8 +143,8 @@ The record is plain text and can be opened in Notepad. It contains:
 
 - `orderId`, `createdAt` and `createdAtClinicTime` (Houston time)
 - `selection` – teeth (count, top/bottom, Universal tooth numbers and names for the clinic,
-  and whether each tooth gets the design or a plain cap), `metalId`, `designId`, `artistId`,
-  product line
+  whether each tooth gets the design or a plain cap, and its stones), `diamonds` (the teeth
+  with stones and the setting on each), `metalId`, `designId`, `artistId`, product line
 - `estimate` – the itemised lines and total, marked `"isFinalQuote": false`, plus the
   price-list version the customer saw
 - `customer` – name, phone, email, preferred contact, notes (best times or questions)

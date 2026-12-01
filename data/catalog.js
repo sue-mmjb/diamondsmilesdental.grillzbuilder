@@ -99,6 +99,22 @@ const catalog = {
   ],
 
   // ------------------------------------------------------------------
+  //  DIAMONDS  (stone settings the customer can add tooth by tooth)
+  //  pricePerTooth = extra charge for each tooth with this setting.
+  //  pattern = how the 3D model lays the stones out (do not rename):
+  //    none · single (one stone) · line (a row across the tooth)
+  //    halo (a ring round the edge) · pave (the whole face covered)
+  //  Back teeth with a plain cap cannot take stones.
+  // ------------------------------------------------------------------
+  diamondOptions: [
+    { id: 'none',   name: 'No stones',    pattern: 'none',   pricePerTooth: 0,   note: 'Polished metal only' },
+    { id: 'single', name: 'Single stone', pattern: 'single', pricePerTooth: 80,  note: 'One stone in the centre' }, // PLACEHOLDER
+    { id: 'line',   name: 'Diamond line', pattern: 'line',   pricePerTooth: 250, note: 'A row across the tooth' }, // PLACEHOLDER
+    { id: 'halo',   name: 'Halo edge',    pattern: 'halo',   pricePerTooth: 550, note: 'Stones round the edge' }, // PLACEHOLDER
+    { id: 'pave',   name: 'Full pavé',    pattern: 'pave',   pricePerTooth: 900, note: 'The whole tooth set with stones' }, // PLACEHOLDER
+  ],
+
+  // ------------------------------------------------------------------
   //  ARTISTS  (about 20 planned)
   // ------------------------------------------------------------------
   artists: [

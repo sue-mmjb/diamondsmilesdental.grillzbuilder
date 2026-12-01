@@ -1,6 +1,6 @@
 import { formatMoney } from '@/lib/pricing';
 
-// Itemised estimate: teeth, metal, design premium, then the total.
+// Itemised estimate: teeth, metal, any diamonds, design premium, then the total.
 export default function EstimateLines({ est, compact = false }) {
   return (
     <dl className={`estimate${compact ? ' estimate--compact' : ''}`} aria-live="polite">

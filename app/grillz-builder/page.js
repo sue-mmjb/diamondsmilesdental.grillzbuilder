@@ -1,10 +1,10 @@
 'use client';
 
 // Design studio (screen 1). Everything happens on one screen: the model on top
-// (left on computers) and one panel with Teeth / Metal / Design tabs that change
-// in place. The model reacts to every choice; the price is always visible.
-// "Review" opens a summary over the studio, then booking (screen 2), then
-// thank-you (screen 3).
+// (left on computers) and one panel with Teeth / Metal / Diamonds / Design tabs
+// that change in place. The model reacts to every choice; the price is always
+// visible. "Review" opens a summary over the studio, then booking (screen 2),
+// then thank-you (screen 3).
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -12,14 +12,26 @@ import { useBuilder } from '@/components/BuilderContext';
 import Smile3D from '@/components/Smile3D';
 import PhotoMap from '@/components/PhotoMap';
 import DesignArt from '@/components/DesignArt';
+import StoneIcon from '@/components/StoneIcon';
 import ReviewSheet from '@/components/ReviewSheet';
 import catalog from '@/data/catalog';
-import { LOWER_TEETH, PRESETS, UPPER_TEETH, countByArch } from '@/lib/teeth';
-import { findArtist, findDesign, findMetal, findProductLine, formatMoney, isPlainCapTooth } from '@/lib/pricing';
+import { LOWER_TEETH, PRESETS, TOOTH_BY_NUMBER, UPPER_TEETH, countByArch } from '@/lib/teeth';
+import {
+  DIAMOND_OPTIONS,
+  canSetStones,
+  findArtist,
+  findDesign,
+  findDiamondOption,
+  findMetal,
+  findProductLine,
+  formatMoney,
+  isPlainCapTooth,
+} from '@/lib/pricing';
 
 const TABS = [
   { id: 'teeth', label: 'Teeth' },
   { id: 'metal', label: 'Metal' },
+  { id: 'diamonds', label: 'Diamonds' },
   { id: 'design', label: 'Design' },
 ];
 const ROWS = [
@@ -27,9 +39,18 @@ const ROWS = [
   { id: 'top', label: 'Top' },
   { id: 'bottom', label: 'Bottom' },
 ];
+const BRAND_GOLD = '#D4AF37';
 const linesWithDesigns = catalog.productLines.filter((p) => catalog.designs.some((d) => d.productLineId === p.id));
 const artistsWithDesigns = catalog.artists.filter((a) => catalog.designs.some((d) => d.artistId === a.id));
 const teethWord = (n) => `${n} ${n === 1 ? 'tooth' : 'teeth'}`;
+
+// Teeth in the order they sit on the model, left to right: top row, then bottom row.
+function onModelOrder(a, b) {
+  const ta = TOOTH_BY_NUMBER[a];
+  const tb = TOOTH_BY_NUMBER[b];
+  if (ta.arch !== tb.arch) return ta.arch === 'upper' ? -1 : 1;
+  return ta.arch === 'upper' ? a - b : b - a;
+}
 
 function UndoIcon() {
   return (
@@ -49,14 +70,17 @@ function ClearIcon() {
 
 export default function Studio() {
   const router = useRouter();
-  const { choices, est, toggleTooth, applyPreset, clearAll, undo, canUndo, setMetal, setDesign } = useBuilder();
+  const { choices, est, toggleTooth, applyPreset, clearAll, undo, canUndo, setMetal, setDesign, setToothDiamonds } =
+    useBuilder();
   const [tab, setTab] = useState('teeth');
   const [row, setRow] = useState('both');
-  const [wideOnDesign, setWideOnDesign] = useState(false); // zoomed back out on the Design tab
+  const [wideOnDesign, setWideOnDesign] = useState(false); // zoomed back out on the Diamonds / Design tab
   const [photoView, setPhotoView] = useState(false);
   const [lineFilter, setLineFilter] = useState('all');
   const [artistFilter, setArtistFilter] = useState('all');
   const [reviewOpen, setReviewOpen] = useState(false);
+  const [stoneTarget, setStoneTarget] = useState('all'); // 'all' or one tooth number
+  const [note, setNote] = useState(''); // short message that replaces the guide line
 
   // Links like /grillz-builder?tab=metal (from the booking page's Edit links) open that tab.
   useEffect(() => {
@@ -69,33 +93,89 @@ export default function Studio() {
   const count = choices.teeth.length;
   const { upper, lower } = countByArch(choices.teeth);
   const hasCap = choices.teeth.some(isPlainCapTooth);
+  const metalColor = metal ? metal.swatch : BRAND_GOLD;
 
-  // Camera: the chosen row, or a close-up of the picked teeth on the Design tab.
-  const camView = tab === 'design' && count > 0 && !wideOnDesign ? 'focus' : row;
+  // Diamonds: which picked teeth can take stones, and which ones the options change.
+  const stoneTeeth = choices.teeth.filter(canSetStones).sort(onModelOrder);
+  const target = typeof stoneTarget === 'number' && stoneTeeth.includes(stoneTarget) ? stoneTarget : 'all';
+  const targetTeeth = target === 'all' ? stoneTeeth : [target];
+  const stoneOf = (n) => choices.diamonds[n] || 'none';
+  const targetIds = [...new Set(targetTeeth.map(stoneOf))];
+  const currentStone = targetIds.length === 1 ? targetIds[0] : null; // null = a mix
+  const stoneStep = stoneTeeth.length > 0;
+
+  // Camera: the chosen row, or a close-up of the picked teeth (or the one tooth
+  // being set) on the Diamonds and Design tabs.
+  const closeUp = (tab === 'diamonds' || tab === 'design') && count > 0 && !wideOnDesign;
+  const camView = closeUp ? 'focus' : row;
+  const focus = tab === 'diamonds' ? targetTeeth : null;
 
   const openTab = (id) => {
     setTab(id);
     setWideOnDesign(false);
+    setStoneTarget('all');
+    setNote('');
   };
   const chooseRow = (id) => {
     setRow(id);
     setWideOnDesign(true);
   };
+  const chooseTarget = (n) => {
+    setStoneTarget(n);
+    setWideOnDesign(false);
+    setNote('');
+  };
+  const chooseStone = (optionId) => {
+    setToothDiamonds(targetTeeth, optionId);
+    setNote('');
+  };
+
+  // Tapping the model: on the Diamonds tab a picked tooth is chosen for its own
+  // stones (tap it again for all teeth); everywhere else it picks or unpicks.
+  const onTooth = (n) => {
+    if (tab === 'diamonds' && choices.teeth.includes(n)) {
+      if (canSetStones(n)) chooseTarget(target === n ? 'all' : n);
+      else setNote('Back teeth get a plain metal cap, so they have no stones.');
+      return;
+    }
+    setNote('');
+    toggleTooth(n);
+  };
 
   const picked = upper && lower ? `${upper} top, ${lower} bottom` : upper ? `${teethWord(upper)} on top` : `${teethWord(lower)} on the bottom`;
+  const stonesPart = est.stoneCount ? ` · stones on ${teethWord(est.stoneCount)}` : '';
   let guide = 'Tap the teeth you want covered.';
   if (count && !metal) guide = `${picked}. Next: choose a metal.`;
-  else if (count && !design) guide = `${picked} · ${metal.name}. Next: choose a design.`;
-  else if (count) guide = `${picked} · ${metal.name} · ${design.name}. Ready to review.`;
+  else if (count && !design)
+    guide = `${picked} · ${metal.name}${stonesPart}. Next: ${stoneStep && !est.stoneCount ? 'add diamonds or ' : ''}choose a design.`;
+  else if (count) guide = `${picked} · ${metal.name}${stonesPart} · ${design.name}. Ready to review.`;
 
+  if (tab === 'diamonds' && stoneStep) {
+    const option = findDiamondOption(currentStone);
+    if (target !== 'all') {
+      const who = TOOTH_BY_NUMBER[target].friendly;
+      guide = `${who}: ${option.name.toLowerCase()}. Tap it again to set all teeth.`;
+    } else if (!currentStone) {
+      guide = `A mix of stones. Choosing one here sets all ${teethWord(stoneTeeth.length)}.`;
+    } else if (currentStone === 'none') {
+      guide = `Choose stones for ${stoneTeeth.length === 1 ? 'your tooth' : `all ${teethWord(stoneTeeth.length)}`}, or tap one tooth on the model.`;
+    } else {
+      guide = `${option.name} on ${stoneTeeth.length === 1 ? 'your tooth' : `all ${teethWord(stoneTeeth.length)}`}. Tap a tooth to change just that one.`;
+    }
+  }
+  if (note) guide = note;
+
+  // Main button: the next step, then Review. Diamonds are optional, so they are
+  // offered once after the metal and skipped if no picked tooth can take stones.
   let action = 'Review';
-  if (count && !metal) action = 'Next: metal';
-  else if (count && !design) action = 'Next: design';
+  let nextTab = null;
+  if (count && !metal) nextTab = 'metal';
+  else if (count && !design) nextTab = stoneStep && (tab === 'teeth' || tab === 'metal') ? 'diamonds' : 'design';
+  if (nextTab) action = `Next: ${nextTab}`;
 
   const onAction = () => {
     if (!count) return;
-    if (!metal) return openTab('metal');
-    if (!design) return openTab('design');
+    if (nextTab) return openTab(nextTab);
     setReviewOpen(true);
   };
 
@@ -117,9 +197,16 @@ export default function Studio() {
       <div className="studio__view">
       <section className="studio__stage" aria-label="Your smile">
         {photoView ? (
-          <PhotoMap selected={choices.teeth} onToggle={toggleTooth} metal={metal} />
+          <PhotoMap selected={choices.teeth} onToggle={onTooth} metal={metal} />
         ) : (
-          <Smile3D selected={choices.teeth} onToggle={toggleTooth} metal={metal} view={camView} />
+          <Smile3D
+            selected={choices.teeth}
+            diamonds={choices.diamonds}
+            onToggle={onTooth}
+            metal={metal}
+            view={camView}
+            focus={focus}
+          />
         )}
         {!photoView && camView !== 'both' && (
           <button type="button" className="stage-pill stage-pill--right" onClick={() => chooseRow('both')}>
@@ -174,6 +261,7 @@ export default function Studio() {
             >
               {t.label}
               {t.id === 'metal' && metal && <span className="tabs__dot" style={{ background: metal.swatch }} aria-hidden="true" />}
+              {t.id === 'diamonds' && est.stoneCount > 0 && <span className="tabs__dot tabs__dot--stone" aria-hidden="true" />}
             </button>
           ))}
         </div>
@@ -220,6 +308,76 @@ export default function Studio() {
               })}
             </div>
           )}
+
+          {tab === 'diamonds' &&
+            (stoneStep ? (
+              <>
+                <div className="stone-target" role="group" aria-label="Which teeth">
+                  <button
+                    type="button"
+                    className={`chip chip--sm${target === 'all' ? ' is-on' : ''}`}
+                    aria-pressed={target === 'all'}
+                    onClick={() => chooseTarget('all')}
+                  >
+                    {stoneTeeth.length === 1 ? 'Your tooth' : `All ${stoneTeeth.length}`}
+                  </button>
+                  {stoneTeeth.length > 1 && (
+                    <div className="stone-teeth">
+                      {stoneTeeth.map((n, i) => {
+                        const t = TOOTH_BY_NUMBER[n];
+                        const option = findDiamondOption(stoneOf(n));
+                        const newRow = i > 0 && TOOTH_BY_NUMBER[stoneTeeth[i - 1]].arch !== t.arch;
+                        return (
+                          <button
+                            key={n}
+                            type="button"
+                            className={`stone-tooth${target === n ? ' is-on' : ''}${newRow ? ' is-new-row' : ''}`}
+                            aria-pressed={target === n}
+                            aria-label={`${t.friendly}: ${option.name}`}
+                            title={`${t.friendly}: ${option.name}`}
+                            onClick={() => chooseTarget(target === n ? 'all' : n)}
+                          >
+                            <StoneIcon pattern={option.pattern} color={metalColor} lower={t.arch === 'lower'} />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+                <div className="metal-row" role="radiogroup" aria-label="Stones">
+                  {DIAMOND_OPTIONS.map((o) => {
+                    const on = currentStone === o.id;
+                    return (
+                      <button
+                        key={o.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        className={`metal-opt stone-opt${on ? ' is-on' : ''}`}
+                        onClick={() => chooseStone(o.id)}
+                      >
+                        <StoneIcon pattern={o.pattern} color={metalColor} />
+                        <span className="metal-opt__name">{o.name}</span>
+                        <span className="metal-opt__price">
+                          {o.pricePerTooth ? `+${formatMoney(o.pricePerTooth)}/tooth` : 'No charge'}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            ) : (
+              <div className="stone-empty">
+                <p className="hint hint--center">
+                  {count
+                    ? 'Back teeth get a plain metal cap, so they have no stones. Pick front or side teeth to add diamonds.'
+                    : 'Pick your teeth first, then add diamonds.'}
+                </p>
+                <button type="button" className="chip chip--sm" onClick={() => openTab('teeth')}>
+                  Pick teeth
+                </button>
+              </div>
+            ))}
 
           {tab === 'design' && (
             <>
@@ -295,7 +453,8 @@ export default function Studio() {
         <div className="studio__bar">
           <div className="bar-price" aria-live="polite">
             <span className="bar-price__lines">
-              Teeth {part('teeth')} · Metal {part('metal')} · Design {part('design')}
+              Teeth {part('teeth')} · Metal {part('metal')}
+              {est.stoneCount ? ` · Stones ${part('diamonds')}` : ''} · Design {part('design')}
             </span>
             <span className="bar-price__total">
               <strong>{count ? formatMoney(est.total) : '—'}</strong>

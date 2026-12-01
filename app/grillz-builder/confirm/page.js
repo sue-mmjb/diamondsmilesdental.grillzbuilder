@@ -1,6 +1,6 @@
 'use client';
 
-// Screen 3 of 4: confirmation and fitting request.
+// Booking: the design summary and the fitting request form.
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -17,6 +17,7 @@ const FIELD_ORDER = ['name', 'phone', 'email', 'notes', 'estimateUnderstood', 'c
 const EDIT_LINKS = {
   teeth: '/grillz-builder?tab=teeth',
   metal: '/grillz-builder?tab=metal',
+  diamonds: '/grillz-builder?tab=diamonds',
   design: '/grillz-builder?tab=design',
 };
 
@@ -79,6 +80,7 @@ export default function ConfirmScreen() {
           teeth: choices.teeth,
           metalId: choices.metalId,
           designId: choices.designId,
+          diamonds: choices.diamonds,
           contact,
           consents,
           estimateShownToCustomer: est.total,
@@ -121,7 +123,14 @@ export default function ConfirmScreen() {
       <StepHeader step={2} title={<>Book <em>your fitting.</em></>} />
 
       <section className="split__stage card summary" aria-label="Your design and estimate">
-        <Smile3D selected={choices.teeth} metal={metal} interactive={false} compact label="Your selected teeth in the chosen metal" />
+        <Smile3D
+          selected={choices.teeth}
+          diamonds={choices.diamonds}
+          metal={metal}
+          interactive={false}
+          compact
+          label="Your selected teeth in the chosen metal"
+        />
         <dl className="review">
           {est.lines.map((l) => {
             const label =
