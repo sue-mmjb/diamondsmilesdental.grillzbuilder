@@ -3,13 +3,12 @@
 A small website where a customer designs a removable grill and asks for a fitting.
 It has exactly four screens:
 
-1. **Teeth** – a **3D model** styled after the clinic's own design-scan view: a sand-coloured
-   top model and a grey bottom model with rough trimmed edges, teeth closed together. The
-   customer drags to turn it and taps any teeth, in any combination; picked teeth turn
-   polished Diamond Smiles gold. Quick picks (Top 6, Top 8, Bottom 6, Bottom 8, Clear) help, and a
-   "Flat view" link switches to a simple drawing (easier with a keyboard or on older phones).
+1. **Teeth** – the clinic's own **model photo** (natural teeth, pink gum, grey base). The
+   customer taps any teeth on the photo, in any combination; picked teeth turn polished
+   Diamond Smiles gold. Quick picks (Top 6, Top 8, Bottom 6, Bottom 8, Clear) help, and a
+   "3D view" link switches to a 3D model they can turn (same natural colours).
    No tooth numbers are shown. A running count and "estimate from" price sit at the bottom.
-2. **Metal and design** – once a metal is chosen, the picked teeth on the model change to it.
+2. **Metal and design** – the photo shows the picked teeth in the chosen metal.
    Pick a metal and a design from a gallery (each design shows its artist). The estimate is
    split into teeth + metal + design and updates on every tap.
 3. **Review and book** – one card listing what was chosen with prices and Edit links, the
@@ -17,9 +16,20 @@ It has exactly four screens:
    the fitting request.
 4. **Thank-you** – tells the customer the clinic is reviewing the request and gives an order reference.
 
-There is **no payment** and **no AI preview**. The 3D teeth are generated shapes (not a photo,
-not a patient's scan, no outside 3D file), and design pictures are neutral placeholder
-patterns until real artwork is added. Phones that can't show 3D get a flat drawing instead.
+**Phone and computer layouts.** On phones the screens are stacked, with the photo edge to
+edge. On computers (wider than 960 px) the photo sits on the left and stays in view while
+the choices scroll on the right.
+
+There is **no payment** and **no AI preview**. Metal on the photo is the real photo recoloured
+(its own light and shade mapped to the metal's colours), not a generated image. Design
+pictures are neutral placeholder patterns until real artwork is added.
+
+### Changing the model photo
+
+The photo is `public/smile/model-front.webp` (the clinic's own model). Each tooth's tap
+area is traced on it in [`lib/photoTeeth.js`](lib/photoTeeth.js) as a box in photo pixels.
+To use a new photo, take it straight-on against black, replace the file, update `PHOTO_SIZE`,
+and re-trace the boxes so each sits around its tooth.
 
 Look and feel match the live site's dark "experience" pages
 (diamond-smiles-shop.vercel.app/experience/diamond-facet-veneers): black background,
@@ -191,9 +201,10 @@ Two options:
 | `app/grillz-builder/thank-you/page.js` | Screen 4 – thank-you |
 | `app/api/grillz-orders/route.js` + `lib/orders.js` | Receives a request and saves the order record |
 | `lib/pricing.js` | The estimate calculation (used on screen and again when saving) |
-| `lib/smile3d.js` | The 3D model (teeth, models, lighting, turning and tapping) |
+| `lib/photoTeeth.js` + `components/PhotoMap.js` | The photo tooth picker (traced teeth, metal recolouring) |
+| `lib/smile3d.js` | The optional 3D model (teeth, models, lighting, turning and tapping) |
 | `lib/teeth.js` | Tooth list, quick picks, and the tooth names stored on orders |
-| `components/` | Shared pieces (3D model, flat drawing, price bar, photo step, placeholder art) |
+| `components/` | Shared pieces (photo picker, 3D model, flat fallback drawing, price bar, photo step, placeholder art) |
 | `app/globals.css` | Colours, fonts and layout |
 | `orders/` | Saved orders and photos (not for sharing; contains personal details) |
 
