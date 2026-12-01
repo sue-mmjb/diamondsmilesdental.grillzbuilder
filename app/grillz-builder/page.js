@@ -1,6 +1,6 @@
 'use client';
 
-// Screen 1 of 4: pick teeth on the model photo (or the optional 3D view).
+// Screen 1 of 4: pick teeth on the turning 3D model (or the model photo).
 // Phone: stacked. Computer: picture on the left, choices on the right.
 
 import { useState } from 'react';
@@ -18,7 +18,7 @@ export default function ToothMapScreen() {
   const count = choices.teeth.length;
   const metal = findMetal(choices.metalId);
   const hasCap = choices.teeth.some(isPlainCapTooth);
-  const [view, setView] = useState('photo'); // 'photo' | '3d'
+  const [view, setView] = useState('3d'); // '3d' | 'photo'
 
   return (
     <div className="split">

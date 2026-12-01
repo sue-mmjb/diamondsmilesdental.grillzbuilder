@@ -49,6 +49,8 @@ const catalog = {
   // ------------------------------------------------------------------
   //  PRODUCT LINES
   //  pricePerTooth = base price for each tooth in this line.
+  //  example       = optional real photo of this style, shown when customers
+  //                  filter the gallery to it (put the file in public/designs).
   // ------------------------------------------------------------------
   productLines: [
     {
@@ -62,8 +64,9 @@ const catalog = {
       id: 'gen2-hybrid',
       label: 'Gen 2',
       name: 'Hybrid',
-      description: 'White tooth look with flush-set diamonds.',
+      description: 'Natural white front teeth with diamond-set metal caps on the side teeth.',
       pricePerTooth: 300, // PLACEHOLDER
+      example: '/designs/hybrid-example.webp', // the clinic's own photo of a hybrid
     },
     {
       id: 'gen3-open-face',

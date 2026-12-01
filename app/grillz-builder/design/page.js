@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useBuilder } from '@/components/BuilderContext';
 import StepHeader from '@/components/StepHeader';
-import PhotoMap from '@/components/PhotoMap';
+import Smile3D from '@/components/Smile3D';
 import DesignArt from '@/components/DesignArt';
 import EstimateStrip from '@/components/EstimateStrip';
 import catalog from '@/data/catalog';
@@ -36,13 +36,14 @@ export default function DesignScreen() {
       (artistFilter === 'all' || d.artistId === artistFilter),
   );
   const missing = [!choices.metalId && 'a metal', !choices.designId && 'a design'].filter(Boolean);
+  const activeLine = lineFilter === 'all' ? null : findProductLine(lineFilter);
 
   return (
     <div className="split">
       <StepHeader step={2} title={<>Choose metal <em>and design.</em></>} />
 
       <section className="split__stage" aria-label="Your smile">
-        <PhotoMap selected={choices.teeth} metal={metal} compact label="Your selected teeth in the chosen metal" />
+        <Smile3D selected={choices.teeth} metal={metal} interactive={false} compact label="Your selected teeth in the chosen metal" />
       </section>
 
       <div className="split__controls">
@@ -111,6 +112,16 @@ export default function DesignScreen() {
             </select>
           </label>
         </div>
+
+        {activeLine?.example && (
+          <figure className="style-example">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={activeLine.example} alt={`Example of the ${activeLine.name} style`} loading="lazy" />
+            <figcaption>
+              <strong>{activeLine.name}</strong> {activeLine.description}
+            </figcaption>
+          </figure>
+        )}
 
         {designs.length === 0 ? (
           <p className="hint">No designs match these filters.</p>

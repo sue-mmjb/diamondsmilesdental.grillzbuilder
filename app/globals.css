@@ -536,6 +536,12 @@ a {
   margin: 0 auto;
 }
 
+/* Inside the page's picture area the model always uses the full width. */
+.split__stage .smile3d--compact .smile3d__stage {
+  max-width: none;
+  aspect-ratio: 16 / 10;
+}
+
 .smile3d__loading {
   position: absolute;
   inset: 0;
@@ -911,6 +917,33 @@ a {
 .select option {
   background: #0b0d0f;
   color: var(--text);
+}
+
+.style-example {
+  margin: 0 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.style-example img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+}
+
+.style-example figcaption {
+  padding: 10px 12px 12px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.style-example figcaption strong {
+  color: #fff;
+  font-weight: 400;
+  margin-right: 4px;
 }
 
 .design-grid {
@@ -1553,6 +1586,10 @@ a {
 
   .split__stage.card {
     padding: 22px;
+  }
+
+  .split__stage .smile3d--compact .smile3d__stage {
+    aspect-ratio: 4 / 3;
   }
 
   .split > .pricebar {

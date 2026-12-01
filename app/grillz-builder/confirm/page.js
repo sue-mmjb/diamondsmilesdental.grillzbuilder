@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useBuilder } from '@/components/BuilderContext';
 import StepHeader from '@/components/StepHeader';
-import PhotoMap from '@/components/PhotoMap';
+import Smile3D from '@/components/Smile3D';
 import PhotoSteps from '@/components/PhotoSteps';
 import { findArtist, findDesign, findMetal, formatMoney } from '@/lib/pricing';
 import { validateContact } from '@/lib/validate';
@@ -120,7 +120,7 @@ export default function ConfirmScreen() {
       <StepHeader step={3} title={<>Review <em>and book a fitting.</em></>} />
 
       <section className="split__stage card summary" aria-label="Your design and estimate">
-        <PhotoMap selected={choices.teeth} metal={metal} compact label="Your selected teeth in the chosen metal" />
+        <Smile3D selected={choices.teeth} metal={metal} interactive={false} compact label="Your selected teeth in the chosen metal" />
         <dl className="review">
           {est.lines.map((l) => {
             const label =
