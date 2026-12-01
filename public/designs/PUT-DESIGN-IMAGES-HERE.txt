@@ -1,0 +1,3 @@
+Put real design pictures in this folder (JPG, PNG or WEBP; square works best).
+Then, in data/catalog.js, set that design's image to '/designs/<file name>',
+for example: image: '/designs/halo.jpg'

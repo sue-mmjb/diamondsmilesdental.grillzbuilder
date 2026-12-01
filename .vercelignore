@@ -1,0 +1,9 @@
+# Never upload customer orders, photos, local settings or build leftovers.
+orders/
+.next/
+node_modules/
+.env
+.env*.local
+.claude/
+*.log
+Start Grillz Builder.cmd

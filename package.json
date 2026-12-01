@@ -1,0 +1,20 @@
+{
+  "name": "grillz-builder",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Diamond Smiles grillz builder - version 1 (no payment, no AI preview)",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.187.0"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  }
+}

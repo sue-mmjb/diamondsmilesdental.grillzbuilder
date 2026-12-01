@@ -1,0 +1,29 @@
+# This folder is shared with other work. Only the grillz builder's own files
+# are tracked: everything at the top level is ignored unless listed here.
+/*
+!/app/
+!/components/
+!/lib/
+!/data/
+!/public/
+!/.env.example
+!/.gitignore
+!/.vercelignore
+!/README.md
+!/Start Grillz Builder.cmd
+!/jsconfig.json
+!/next.config.mjs
+!/package.json
+!/package-lock.json
+
+# Never track these, even inside the folders above.
+node_modules/
+.next/
+out/
+# Customer orders and photos contain personal details: never commit them.
+orders/
+.env*.local
+.env
+*.log
+.claude/
+.vercel/
