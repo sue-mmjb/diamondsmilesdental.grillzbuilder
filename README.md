@@ -22,7 +22,7 @@ A small website where a customer designs a removable grill and asks for a fittin
      count. The button walks the customer on (Next: metal, Next: diamonds, Next: design) and
      then opens **Review**:
      a pop-up with the itemised estimate, clearly marked as an estimate.
-   - A "Photo" link switches to the clinic's model photo instead of the 3D model.
+   - A "Photo" link switches to the model scan photo instead of the 3D model.
 2. **Book your fitting** – summary with prices and Edit links (back to the right tab),
    contact details, **Send photos of your teeth** (five guided photos: front, left, right,
    top, bottom; optional, always on show), and the fitting request.
@@ -40,7 +40,8 @@ pictures are neutral placeholder patterns until real artwork is added.
 
 ### Changing the model photo
 
-The photo is `public/smile/model-front.webp` (the clinic's own model). Each tooth's tap
+The photo is `public/smile/model-scan.webp` (a front view of a model scan, plaster-white on
+black). Each tooth's tap
 area is traced on it in [`lib/photoTeeth.js`](lib/photoTeeth.js) as a box in photo pixels.
 To use a new photo, take it straight-on against black, replace the file, update `PHOTO_SIZE`,
 and re-trace the boxes so each sits around its tooth.
