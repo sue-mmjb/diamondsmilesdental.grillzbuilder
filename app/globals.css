@@ -1500,17 +1500,20 @@ button.textlink {
   height: auto;
 }
 
-/* Fade the photo's edges into the page so it doesn't sit in a hard black box. */
-.photomap:not(.photomap--readonly) svg,
-.split__stage:not(.card) .photomap svg {
-  -webkit-mask-image:
-    linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%),
-    linear-gradient(to bottom, transparent 0, #000 4%, #000 93%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%),
-    linear-gradient(to bottom, transparent 0, #000 4%, #000 93%, transparent 100%);
-  mask-composite: intersect;
+/* In the studio the photo fills the same stage as the 3D model and turns when
+   dragged (the photo's own edges fade into the page inside the SVG). */
+.studio__stage .photomap {
+  height: min(46dvh, 420px, 76vw);
+  perspective: 1100px;
+  touch-action: none;
+  cursor: grab;
+  overflow: hidden;
+}
+
+.studio__stage .photomap svg {
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 50%;
 }
 
 .photo-tooth {
@@ -2256,7 +2259,8 @@ button.textlink {
     margin: 0;
   }
 
-  .studio__stage .smile3d__stage {
+  .studio__stage .smile3d__stage,
+  .studio__stage .photomap {
     height: min(66dvh, 600px);
     border-radius: 18px;
   }

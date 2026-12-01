@@ -197,7 +197,7 @@ export default function Studio() {
       <div className="studio__view">
       <section className="studio__stage" aria-label="Your smile">
         {photoView ? (
-          <PhotoMap selected={choices.teeth} onToggle={onTooth} metal={metal} />
+          <PhotoMap selected={choices.teeth} onToggle={onTooth} metal={metal} view={camView} focus={focus} />
         ) : (
           <Smile3D
             selected={choices.teeth}
@@ -208,12 +208,12 @@ export default function Studio() {
             focus={focus}
           />
         )}
-        {!photoView && camView !== 'both' && (
+        {camView !== 'both' && (
           <button type="button" className="stage-pill stage-pill--right" onClick={() => chooseRow('both')}>
             Full view
           </button>
         )}
-        {!photoView && count === 0 && <span className="stage-hint">Drag to turn · tap a tooth</span>}
+        {count === 0 && <span className="stage-hint">Drag to turn · tap a tooth</span>}
       </section>
 
       <div className="stage-tools">
@@ -225,21 +225,19 @@ export default function Studio() {
             <ClearIcon />
           </button>
         </div>
-        {!photoView && (
-          <div className="rowswitch" role="group" aria-label="Show">
-            {ROWS.map((r) => (
-              <button
-                key={r.id}
-                type="button"
-                className={camView === r.id ? 'is-on' : ''}
-                aria-pressed={camView === r.id}
-                onClick={() => chooseRow(r.id)}
-              >
-                {r.label}
-              </button>
-            ))}
-          </div>
-        )}
+        <div className="rowswitch" role="group" aria-label="Show">
+          {ROWS.map((r) => (
+            <button
+              key={r.id}
+              type="button"
+              className={camView === r.id ? 'is-on' : ''}
+              aria-pressed={camView === r.id}
+              onClick={() => chooseRow(r.id)}
+            >
+              {r.label}
+            </button>
+          ))}
+        </div>
         <button type="button" className="viewswitch" onClick={() => setPhotoView((v) => !v)}>
           {photoView ? '3D view' : 'Photo'}
         </button>

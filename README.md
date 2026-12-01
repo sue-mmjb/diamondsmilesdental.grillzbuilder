@@ -2,7 +2,8 @@
 
 A small website where a customer designs a removable grill and asks for a fitting.
 
-1. **Design studio** – one screen, like a 3D product configurator. A white plaster 3D model
+1. **Design studio** – one screen, like a 3D product configurator. A 3D model in the warm
+   grey of the clinic's model scan (teeth and gum one colour, torn trimmed edges)
    sits on top (left on computers). It stays still until the customer drags it, then stays
    where they leave it. Below it:
    - **Undo** and **Clear**, and **Both / Top / Bottom** buttons that move the camera to
@@ -22,7 +23,11 @@ A small website where a customer designs a removable grill and asks for a fittin
      count. The button walks the customer on (Next: metal, Next: diamonds, Next: design) and
      then opens **Review**:
      a pop-up with the itemised estimate, clearly marked as an estimate.
-   - A "Photo" link switches to the model scan photo instead of the 3D model.
+   - A "Photo" link switches to the model scan photo instead of the 3D model. The photo
+     moves like the model: drag to turn it (it tilts, with light and shade following),
+     Both / Top / Bottom glide to each row (the other row steps back into the dark), and
+     the Diamonds and Design tabs zoom in on the picked teeth. A photo has no sides, so it
+     tilts rather than showing the back teeth; the 3D model is the one that fully turns.
 2. **Book your fitting** – summary with prices and Edit links (back to the right tab),
    contact details, **Send photos of your teeth** (five guided photos: front, left, right,
    top, bottom; optional, always on show), and the fitting request.
