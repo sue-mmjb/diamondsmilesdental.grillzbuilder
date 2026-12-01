@@ -1,22 +1,27 @@
 # Grillz Builder — version 1
 
 A small website where a customer designs a removable grill and asks for a fitting.
-It has exactly four screens:
 
-1. **Teeth** – a **3D model** in white plaster (like the clinic's product photos) that turns
-   slowly on its own like a display piece; customers can also drag to turn it. They tap any
-   teeth, in any combination; picked teeth turn polished Diamond Smiles gold. Quick picks
-   (Top 6, Top 8, Bottom 6, Bottom 8, Clear) help, and a "Photo view" link switches to the
-   clinic's model photo instead. No tooth numbers are shown. A running count and
-   "estimate from" price sit at the bottom.
-2. **Metal and design** – the turning model shows the picked teeth in the chosen metal.
-   Filtering the gallery to **Hybrid** shows the clinic's photo of a real hybrid piece.
-   Pick a metal and a design from a gallery (each design shows its artist). The estimate is
-   split into teeth + metal + design and updates on every tap.
-3. **Review and book** – one card listing what was chosen with prices and Edit links, the
-   total marked as an estimate, then contact details, an optional guided photo step, and
-   the fitting request.
-4. **Thank-you** – tells the customer the clinic is reviewing the request and gives an order reference.
+1. **Design studio** – one screen, like a 3D product configurator. A white plaster 3D model
+   sits on top (left on computers). It stays still until the customer drags it, then stays
+   where they leave it. Below it:
+   - **Undo** and **Clear**, and **Both / Top / Bottom** buttons that move the camera to
+     show that row up close.
+   - Three tabs that change in place: **Teeth** (tap teeth on the model, or quick picks
+     Top 6 / Top 8 / Bottom 6 / Bottom 8), **Metal** (picked teeth change metal instantly),
+     **Design** (gallery with style filter, artist filter and artist credit on every design;
+     the camera zooms in on the picked teeth, with a "Full view" button). Filtering to
+     **Hybrid** shows the clinic's photo of a real hybrid piece.
+   - A one-line guide ("6 teeth on top · 18k yellow gold. Next: choose a design.") and an
+     always-visible price bar: teeth + metal + design, the estimated total and tooth count.
+     The button walks the customer on (Next: metal, Next: design) and then opens **Review**:
+     a pop-up with the itemised estimate, clearly marked as an estimate.
+   - A "Photo" link switches to the clinic's model photo instead of the 3D model.
+2. **Book your fitting** – summary with prices and Edit links (back to the right tab),
+   contact details, an optional guided photo step, and the fitting request.
+3. **Thank-you** – tells the customer the clinic is reviewing the request and gives an order reference.
+
+No tooth numbers are shown to customers. There is **no payment** and **no AI preview**.
 
 **Phone and computer layouts.** On phones the screens are stacked, with the photo edge to
 edge. On computers (wider than 960 px) the photo sits on the left and stays in view while
@@ -197,10 +202,10 @@ Two options:
 | File / folder | What it is |
 |---|---|
 | `data/catalog.js` | **The one file to edit** for prices, metals, product lines, artists, designs |
-| `app/grillz-builder/page.js` | Screen 1 – tooth map |
-| `app/grillz-builder/design/page.js` | Screen 2 – metal and design |
-| `app/grillz-builder/confirm/page.js` | Screen 3 – review, contact details, photos, request |
-| `app/grillz-builder/thank-you/page.js` | Screen 4 – thank-you |
+| `app/grillz-builder/page.js` | Design studio (3D model, tabs, price bar, review pop-up) |
+| `components/ReviewSheet.js` | The review pop-up over the studio |
+| `app/grillz-builder/confirm/page.js` | Booking – summary, contact details, photos, request |
+| `app/grillz-builder/thank-you/page.js` | Thank-you |
 | `app/api/grillz-orders/route.js` + `lib/orders.js` | Receives a request and saves the order record |
 | `lib/pricing.js` | The estimate calculation (used on screen and again when saving) |
 | `lib/photoTeeth.js` + `components/PhotoMap.js` | The photo tooth picker (traced teeth, metal recolouring) |

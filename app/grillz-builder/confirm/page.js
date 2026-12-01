@@ -15,9 +15,9 @@ import { validateContact } from '@/lib/validate';
 const FIELD_ORDER = ['name', 'phone', 'email', 'notes', 'estimateUnderstood', 'contactAllowed'];
 
 const EDIT_LINKS = {
-  teeth: '/grillz-builder',
-  metal: '/grillz-builder/design',
-  design: '/grillz-builder/design',
+  teeth: '/grillz-builder?tab=teeth',
+  metal: '/grillz-builder?tab=metal',
+  design: '/grillz-builder?tab=design',
 };
 
 export default function ConfirmScreen() {
@@ -31,7 +31,8 @@ export default function ConfirmScreen() {
   useEffect(() => {
     if (!hydrated || submitted.current) return;
     if (choices.teeth.length === 0) router.replace('/grillz-builder');
-    else if (!choices.metalId || !choices.designId) router.replace('/grillz-builder/design');
+    else if (!choices.metalId) router.replace('/grillz-builder?tab=metal');
+    else if (!choices.designId) router.replace('/grillz-builder?tab=design');
   }, [hydrated, choices.teeth.length, choices.metalId, choices.designId, router]);
 
   if (!hydrated || !est.isComplete) return <div className="loading" aria-busy="true" />;
@@ -117,7 +118,7 @@ export default function ConfirmScreen() {
 
   return (
     <div className="split">
-      <StepHeader step={3} title={<>Review <em>and book a fitting.</em></>} />
+      <StepHeader step={2} title={<>Book <em>your fitting.</em></>} />
 
       <section className="split__stage card summary" aria-label="Your design and estimate">
         <Smile3D selected={choices.teeth} metal={metal} interactive={false} compact label="Your selected teeth in the chosen metal" />

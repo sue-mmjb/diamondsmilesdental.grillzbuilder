@@ -1,12 +1,11 @@
 import Link from 'next/link';
 
 const STEPS = [
-  { name: 'Teeth', href: '/grillz-builder' },
-  { name: 'Metal & design', href: '/grillz-builder/design' },
-  { name: 'Review', href: '/grillz-builder/confirm' },
+  { name: 'Design', href: '/grillz-builder' },
+  { name: 'Book a fitting', href: '/grillz-builder/confirm' },
 ];
 
-// "Step 1 of 3" bar. Finished steps are links, so customers can go back.
+// Progress bar for the booking page. Finished steps are links back.
 export default function StepHeader({ step, title, intro }) {
   return (
     <header className="step-header">

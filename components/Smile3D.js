@@ -6,16 +6,21 @@
 import { useEffect, useRef, useState } from 'react';
 import ToothMap from '@/components/ToothMap';
 
-export default function Smile3D({ selected = [], onToggle, metal = null, interactive = true, compact = false, label }) {
+export default function Smile3D({ selected = [], onToggle, metal = null, interactive = true, compact = false, label, view = 'both' }) {
   const boxRef = useRef(null);
   const apiRef = useRef(null);
-  const latest = useRef({ selected, metal, onToggle });
+  const latest = useRef({ selected, metal, onToggle, view });
   const [mode, setMode] = useState('loading'); // loading | 3d | 2d
 
   useEffect(() => {
-    latest.current = { selected, metal, onToggle };
+    latest.current = { selected, metal, onToggle, view };
     if (apiRef.current) apiRef.current.setSelection(selected, metal?.swatch);
-  }, [selected, metal, onToggle]);
+  }, [selected, metal, onToggle, view]);
+
+  // Camera view: 'both' | 'top' | 'bottom' | 'focus' (close-up of picked teeth)
+  useEffect(() => {
+    if (apiRef.current) apiRef.current.setView(view);
+  }, [view]);
 
   useEffect(() => {
     let cancelled = false;
@@ -34,6 +39,7 @@ export default function Smile3D({ selected = [], onToggle, metal = null, interac
         });
         apiRef.current = api;
         api.setSelection(latest.current.selected, latest.current.metal?.swatch);
+        if (latest.current.view !== 'both') api.setView(latest.current.view);
         setMode('3d');
       } catch (err) {
         console.error('3D model could not start, showing the flat drawing instead.', err);
