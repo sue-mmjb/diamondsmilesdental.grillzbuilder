@@ -30,7 +30,21 @@ function metalRamp(swatch) {
   const shine = warm ? [1, 0.97, 0.86] : [1, 1, 1];
   // Calibrated to the photo: its teeth sit between about 55% and 78% brightness
   // (middle ~65%), so the metal's full range is packed into that band.
-  const stops = [
+  // White metals (white gold, silver) have no colour of their own, so the same
+  // range would make them look like plain white teeth with black sides. They get
+  // cool metallic greys in the middle, bright white highlights and soft shadows.
+  const steel = [0.2, 0.21, 0.24];
+  const stops = !warm ? [
+    [0.0, mixRgb(base, steel, 0.8)],
+    [0.42, mixRgb(base, steel, 0.68)],
+    [0.52, mixRgb(base, steel, 0.5)],
+    [0.6, mixRgb(base, steel, 0.32)],
+    [0.66, mixRgb(base, steel, 0.16)],
+    [0.71, base],
+    [0.76, mixRgb(base, shine, 0.6)],
+    [0.8, shine],
+    [1.0, shine],
+  ] : [
     [0.0, mixRgb(base, shadow, 0.95)],
     [0.42, mixRgb(base, shadow, 0.88)],
     [0.52, mixRgb(base, shadow, 0.6)],

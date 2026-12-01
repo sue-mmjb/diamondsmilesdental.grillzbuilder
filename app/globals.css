@@ -1297,23 +1297,23 @@ button.textlink {
   background: rgba(255, 255, 255, 0.02);
 }
 
-.photos summary {
+.photos__head {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  padding: 15px 0;
-  cursor: pointer;
-  list-style: none;
-  font-size: 15px;
+  align-items: baseline;
+  gap: 10px;
+  padding: 15px 0 4px;
 }
 
-.photos summary::-webkit-details-marker {
-  display: none;
-}
-
-.photos summary strong {
+.photos__head h3 {
+  margin: 0;
+  font-size: 16px;
   font-weight: 400;
   color: #fff;
+}
+
+.photos > .hint {
+  margin: 0 0 4px;
 }
 
 .photos__count {
@@ -1321,9 +1321,6 @@ button.textlink {
   color: var(--text-3);
 }
 
-.photos[open] summary {
-  border-bottom: 1px solid var(--line);
-}
 
 .photo-list {
   list-style: none;
@@ -2210,6 +2207,11 @@ button.textlink {
 
 .sheet .notice {
   margin: 12px 0 14px;
+}
+
+.sheet__next {
+  margin: 8px 0 0;
+  font-size: 12px;
 }
 
 .sheet__secondary {

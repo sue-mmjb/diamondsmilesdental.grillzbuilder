@@ -8,7 +8,9 @@ A small website where a customer designs a removable grill and asks for a fittin
    - **Undo** and **Clear**, and **Both / Top / Bottom** buttons that move the camera to
      show that row up close.
    - Four tabs that change in place: **Teeth** (tap teeth on the model, or quick picks
-     Top 6 / Top 8 / Bottom 6 / Bottom 8), **Metal** (picked teeth change metal instantly),
+     Top 6 / Top 8 / Bottom 6 / Bottom 8; each picked tooth wears a metal shell, a little
+     larger than the tooth and running just past its edge, like a real grill),
+     **Metal** (the shells change metal instantly),
      **Diamonds** (optional stones: none, single stone, diamond line, halo edge or full pavé,
      for all picked teeth at once or one tooth at a time: tap a tooth on the model or in the
      small tooth row; the stones appear on the 3D teeth and the camera zooms in),
@@ -22,7 +24,8 @@ A small website where a customer designs a removable grill and asks for a fittin
      a pop-up with the itemised estimate, clearly marked as an estimate.
    - A "Photo" link switches to the clinic's model photo instead of the 3D model.
 2. **Book your fitting** – summary with prices and Edit links (back to the right tab),
-   contact details, an optional guided photo step, and the fitting request.
+   contact details, **Send photos of your teeth** (five guided photos: front, left, right,
+   top, bottom; optional, always on show), and the fitting request.
 3. **Thank-you** – tells the customer the clinic is reviewing the request and gives an order reference.
 
 No tooth numbers are shown to customers. There is **no payment** and **no AI preview**.

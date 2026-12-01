@@ -1,7 +1,9 @@
 'use client';
 
-// Optional guided photo step: front, left, right, top and bottom.
-// Uses the phone's normal photo picker (camera or library). No live camera.
+// Guided photo step on the booking page: the customer sends photos of their
+// teeth (front, left, right, top and bottom) with the request. Optional, and
+// always on show so it is not missed. Uses the phone's normal photo picker
+// (camera or library). No live camera.
 
 import { useState } from 'react';
 import { useBuilder } from '@/components/BuilderContext';
@@ -56,14 +58,19 @@ export default function PhotoSteps() {
   }
 
   return (
-    <details className="photos">
-      <summary>
-        <span>
-          <strong>Add smile photos</strong> <span className="optional">optional</span>
+    <section className="photos" aria-labelledby="photos-heading">
+      <div className="photos__head">
+        <h3 id="photos-heading">
+          Send photos of your teeth <span className="optional">optional</span>
+        </h3>
+        <span className="photos__count" aria-label={`${added} of 5 photos added`}>
+          {added}/5
         </span>
-        <span className="photos__count">{added}/5</span>
-      </summary>
-      <p className="hint">Helps the clinic prepare. Use good light and hold the phone at mouth height.</p>
+      </div>
+      <p className="hint">
+        Five quick photos help the clinic prepare for your fitting. Use good light and hold the phone at mouth
+        height.
+      </p>
       <ol className="photo-list">
         {PHOTO_VIEWS.map((v, i) => {
           const photo = photos[v.id];
@@ -104,6 +111,6 @@ export default function PhotoSteps() {
           );
         })}
       </ol>
-    </details>
+    </section>
   );
 }

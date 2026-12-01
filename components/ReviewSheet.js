@@ -61,6 +61,7 @@ export default function ReviewSheet({ onClose, onBook }) {
         <button ref={bookRef} type="button" className="btn btn--primary btn--block" onClick={onBook}>
           Book my fitting
         </button>
+        <p className="hint hint--center sheet__next">Next: your details and, if you like, photos of your teeth.</p>
         <button type="button" className="btn btn--outline btn--block sheet__secondary" onClick={onClose}>
           Keep designing
         </button>
